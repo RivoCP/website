@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to **RivoCP Website (`rivocp.com`)** will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Initial `0.0.1` architecture for **rivocp.com** on **Cloudflare Workers (Free Tier) + Cloudflare D1 + Hono**:
+  - **Landingpage (`/`)** with RivoCP feature overview, 1-click installer command, featured modules, and Discord community banner (100% DSGVO-compliant, zero external CDNs).
+  - **Discord OAuth2 Authentication (`/auth/discord`, `/auth/discord/callback`, `/auth/logout`)** with CSRF `state` verification, HMAC-SHA256 `HttpOnly` sessions, and optional Discord webhook notifications for new module submissions.
+  - **User & Developer Profiles (`/u/:username`, `/profile/edit`)** with Discord avatars, badges, bio, HTTPS-validated GitHub/website links, and published modules list.
+  - **ModuleStore (`/store`, `/store/:slug`, `/store/submit`, `/api/v1/modules`)** pre-seeded with official RivoCP modules, category & search filters, 1-click install commands, star ratings/reviews, community submission workflow, and public JSON API for RivoCP panels.
+  - Automated CI/CD via GitHub Actions (`.github/workflows/ci.yml` & `.github/workflows/deploy.yml`).

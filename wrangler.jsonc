@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rivocp-website",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-10",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "routes": [
+    {
+      "pattern": "rivocp.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.rivocp.com",
+      "custom_domain": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rivocp-website-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "SITE_URL": "https://rivocp.com",
+    "DISCORD_INVITE_URL": "https://discord.gg/rivocp",
+    "DISCORD_GUILD_ID": "",
+    "REGISTRY_URL": "https://raw.githubusercontent.com/RivoCP/registry/main/registry.json"
+  }
+}
