@@ -353,11 +353,6 @@ function HomePage({
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-6 pt-16 pb-16 sm:pt-24">
         <div className="max-w-3xl">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span>ISPConfig 3 Fork · BSD-3-Clause · Debian 11–13 · Ubuntu 22.04–26.04 LTS · EL 9–10</span>
-          </div>
-
           <h1 className="text-4xl font-bold tracking-[-0.035em] text-zinc-950 sm:text-6xl sm:leading-[1.06] dark:text-white">
             Modernes Linux Hosting.
             <br />
