@@ -534,7 +534,9 @@ app.example.org, www.app.example.org {
               Alles, was ein modernes Hosting-Cluster braucht.
             </h2>
             <p className="mt-3 text-zinc-600 dark:text-zinc-400">
-              Gebaut für Hosting-Provider, Agenturen und Self-Hoster — ohne versteckte Lizenzgebühren oder externe Tracking-Skripte.
+              Entstanden aus der Unzufriedenheit über die stockende Weiterentwicklung von ISPConfig und die vielen
+              uneinheitlichen Einzelprojekte — RivoCP bringt Panel, Go-Agent, AutoInstaller, Docker und ModuleStore
+              endlich aus einem Guss zusammen, offen und ohne versteckte Lizenzgebühren.
             </p>
           </div>
 

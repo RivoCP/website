@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Added clear **ISPConfig 3 Fork (BSD-3-Clause)** attribution in the Hero description, `<meta name="description">`, and site footer on `rivocp.com`, and removed the redundant Hero status pill badge.
+- Added clear **ISPConfig 3 Fork (BSD-3-Clause)** attribution in the Hero description, `<meta name="description">`, and site footer on `rivocp.com`, refined the project motivation copy, and removed the redundant Hero status pill badge.
 - **React 19 + Tailwind CSS v4 + Lucide Ultra-Clean Light/Dark SPA (`client/`, `vite.config.ts`, `wrangler.jsonc`, `src/index.ts`):** Upgraded `rivocp.com` to a modern Vite + React 19 + Tailwind CSS v4 frontend served via Cloudflare Workers Static Assets (`dist/client`) with self-hosted `@fontsource/inter` & `@fontsource/jetbrains-mono` (100% DSGVO), Light/Dark theme toggle, interactive install-command switcher (Hybrid / Caddy / NGINX Mainline / Wizard) with 1-click copy, interactive panel preview, live-search ModuleStore, Discord OAuth2 profiles, and full JSON API (`/api/v1/*`).
 
 ### Added
