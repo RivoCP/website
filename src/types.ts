@@ -1,10 +1,10 @@
 export interface Env {
   DB: D1Database;
+  ASSETS?: Fetcher;
   SITE_URL: string;
   DISCORD_INVITE_URL: string;
   DISCORD_GUILD_ID?: string;
   REGISTRY_URL?: string;
-  // Secrets (configured via `wrangler secret put`)
   SESSION_SECRET?: string;
   DISCORD_CLIENT_ID?: string;
   DISCORD_CLIENT_SECRET?: string;

@@ -7,8 +7,7 @@
     "skipLibCheck": true,
     "noEmit": true,
     "jsx": "react-jsx",
-    "jsxImportSource": "hono/jsx",
     "types": ["@cloudflare/workers-types", "vitest/globals"]
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts"]
+  "include": ["src/**/*.ts", "client/src/**/*.ts", "client/src/**/*.tsx", "tests/**/*.ts"]
 }

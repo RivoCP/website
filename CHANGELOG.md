@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- **Editorial Infrastructure UI Redesign (`src/lib/layout.ts`, `src/index.ts`, `src/routes/{store,profiles}.ts`):** Replaced generic centered glow/pill layout with a crisp Zinc/Carbon infrastructure UI featuring the official inline RivoCP SVG logo, asymmetric 2-column hero with realistic live node status table, hairline-bordered 2×3 technical spec grid, and compact registry-style ModuleStore cards.
+- **React 19 + Tailwind CSS v4 + Lucide Ultra-Clean Light/Dark SPA (`client/`, `vite.config.ts`, `wrangler.jsonc`, `src/index.ts`):** Upgraded `rivocp.com` to a modern Vite + React 19 + Tailwind CSS v4 frontend served via Cloudflare Workers Static Assets (`dist/client`) with self-hosted `@fontsource/inter` & `@fontsource/jetbrains-mono` (100% DSGVO), Light/Dark theme toggle, interactive install-command switcher (Hybrid / Caddy / NGINX Mainline / Wizard) with 1-click copy, interactive panel preview, live-search ModuleStore, Discord OAuth2 profiles, and full JSON API (`/api/v1/*`).
 
 ### Added
 - Initial `0.0.1` architecture for **rivocp.com** on **Cloudflare Workers (Free Tier) + Cloudflare D1 + Hono**:

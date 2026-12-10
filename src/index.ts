@@ -1,13 +1,33 @@
 import { Hono } from 'hono';
-import type { AppVariables, Env, ModuleRow } from './types';
-import { readSessionUser } from './lib/session';
-import { escapeHtml, renderPage } from './lib/layout';
+import type { AppVariables, Env, ModuleRow, ReviewRow, UserRow } from './types';
+import { readSessionUser, sanitizeHttpsUrl, slugify } from './lib/session';
+import { notifyDiscordWebhook } from './lib/discord';
 import { authRoutes } from './routes/auth';
-import { profileRoutes } from './routes/profiles';
-import { storeRoutes } from './routes/store';
 
 export const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
+const CATEGORIES = [
+  'Database',
+  'Containers',
+  'Security',
+  'DevOps',
+  'Files & Storage',
+  'Backup & Ops',
+  'System',
+  'Mail',
+  'Themes',
+];
+
+function safeJsonArray(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+// Security headers & session resolution
 app.use('*', async (c, next) => {
   c.set('user', await readSessionUser(c));
   await next();
@@ -15,194 +35,241 @@ app.use('*', async (c, next) => {
   c.header('X-Frame-Options', 'SAMEORIGIN');
   c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
   c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  c.header(
-    'Content-Security-Policy',
-    "default-src 'self'; img-src 'self' https://cdn.discordapp.com data:; style-src 'self' 'unsafe-inline'; form-action 'self' https://discord.com; frame-ancestors 'self'"
-  );
 });
 
+// Auth routes (/auth/discord, /auth/discord/callback, /auth/logout)
+app.route('/', authRoutes);
+
+// Health & Site Config
 app.get('/api/v1/health', (c) =>
   c.json({
     status: 'ok',
     service: 'rivocp-website',
-    version: '0.0.1',
+    version: '0.0.2',
     timestamp: new Date().toISOString(),
   })
 );
 
-app.get('/', async (c) => {
+app.get('/api/v1/me', (c) => {
   const user = c.get('user');
-  const discordInvite = c.env.DISCORD_INVITE_URL || 'https://discord.gg/rivocp';
-
-  let featured: ModuleRow[] = [];
-  try {
-    const res = await c.env.DB.prepare(
-      "SELECT * FROM modules WHERE status = 'approved' ORDER BY official DESC, downloads DESC LIMIT 6"
-    ).all<ModuleRow>();
-    featured = res.results ?? [];
-  } catch {
-    featured = [];
-  }
-
-  const featuredHtml = featured
-    .map(
-      (m) => `<a href="/store/${encodeURIComponent(m.slug)}" class="card">
-        <div class="meta-row">
-          <span class="tag ${m.official ? 'tag-official' : ''}">${escapeHtml(m.category)}</span>
-          <span>v${escapeHtml(m.version)}</span>
-        </div>
-        <h3>${escapeHtml(m.name)}</h3>
-        <p style="flex:1">${escapeHtml(m.summary)}</p>
-        <div class="meta-row" style="padding-top:8px;border-top:1px solid var(--border)">
-          <span>${escapeHtml(m.author_name)}</span>
-          <span>${m.downloads.toLocaleString('de-DE')} Installs</span>
-        </div>
-      </a>`
-    )
-    .join('');
-
-  return c.html(
-    renderPage({
-      title: 'Linux Hosting Control Panel',
-      user,
-      activeNav: 'home',
-      discordInvite,
-      body: `
-        <section class="hero-grid">
-          <div>
-            <div class="kicker">
-              <span class="dot-live"></span>
-              <span>Open Source · Debian 11–13 · Ubuntu 22–26 LTS · EL 9–10</span>
-            </div>
-            <h1 class="hero-title">Linux Server-Hosting ohne Altlasten.</h1>
-            <p class="hero-sub">
-              RivoCP kombiniert ein modulares <strong>Laravel 13 + Filament 5</strong> Panel mit einem nativen <strong>Go-Daemon (<code>rivocpd</code>)</strong> — für NGINX, Caddy, Apache2, Enterprise-Mail, Docker und GitHub Auto-Deploy.
-            </p>
-            <div class="install-bar">
-              <code><span class="install-prompt">$</span>curl -fsSL https://raw.githubusercontent.com/RivoCP/autoinstaller/main/rivocp-ai.sh | sudo bash</code>
-            </div>
-            <div class="hero-actions">
-              <a href="/store" class="btn btn-primary">ModuleStore öffnen</a>
-              <a href="https://github.com/RivoCP/rivocp" target="_blank" rel="noopener" class="btn btn-secondary">Quellcode auf GitHub</a>
-              <a href="${escapeHtml(discordInvite)}" target="_blank" rel="noopener" class="btn btn-ghost">Discord</a>
-            </div>
-          </div>
-
-          <div class="node-window">
-            <div class="node-bar">
-              <span>node-01.rivocp.local</span>
-              <span style="color:var(--green)">● rivocpd 0.0.2 active</span>
-            </div>
-            <div class="node-body">
-              <table class="svc-table">
-                <tr>
-                  <td class="svc-name">webserver</td>
-                  <td class="svc-meta">NGINX Mainline / Caddy HTTP/3</td>
-                  <td class="svc-ok">active (443/udp)</td>
-                </tr>
-                <tr>
-                  <td class="svc-name">php-fpm</td>
-                  <td class="svc-meta">Multi-PHP 8.1 – 8.5 Pools</td>
-                  <td class="svc-ok">active</td>
-                </tr>
-                <tr>
-                  <td class="svc-name">mail-stack</td>
-                  <td class="svc-meta">Postfix · Dovecot · Rspamd · GoBD</td>
-                  <td class="svc-ok">active (TLS 1.3)</td>
-                </tr>
-                <tr>
-                  <td class="svc-name">crowdsec</td>
-                  <td class="svc-meta">nftables Bouncer · LAPI 127.0.0.1</td>
-                  <td class="svc-ok">active</td>
-                </tr>
-                <tr>
-                  <td class="svc-name">docker</td>
-                  <td class="svc-meta">Compose V2 · GitHub Webhooks</td>
-                  <td class="svc-ok">active</td>
-                </tr>
-              </table>
-            </div>
-            <div class="node-foot">
-              <span>AutoHeal: enabled</span>
-              <span>conf-custom: validated</span>
-              <span>DSGVO: 0 external CDNs</span>
-            </div>
-          </div>
-        </section>
-
-        <section class="section">
-          <div class="section-head">
-            <div>
-              <h2>Architektur &amp; Funktionsumfang</h2>
-              <p>Kein Cron-Polling, keine versteckten Cloud-Abhängigkeiten — volle Kontrolle auf deiner eigenen Hardware.</p>
-            </div>
-          </div>
-          <div class="spec-grid">
-            <div class="spec-cell">
-              <div class="spec-label">01 / Webserver</div>
-              <h3>NGINX, Caddy &amp; Apache2</h3>
-              <p>Offizielle nginx.org Mainline/Stable-Pakete, natives Caddy Auto-HTTPS (ohne acme.sh-Konflikte), Hybrid-Modus und HTTP/3 QUIC.</p>
-            </div>
-            <div class="spec-cell">
-              <div class="spec-label">02 / Daemon</div>
-              <h3>Go Agent (rivocpd)</h3>
-              <p>Zero-Dependency Go-Binary mit 2-Lane-Worker-Pool, Live-Telemetrie, AutoHeal und automatischem Config-Rollback bei Syntaxfehlern.</p>
-            </div>
-            <div class="spec-cell">
-              <div class="spec-label">03 / Mail &amp; Compliance</div>
-              <h3>Enterprise E-Mail</h3>
-              <p>Postfix, Dovecot, Rspamd, DKIM, DMARC-Analytics, MTA-STS, Visual Sieve, SnappyMail SSO und GoBD-konforme Archivierung.</p>
-            </div>
-            <div class="spec-cell">
-              <div class="spec-label">04 / Container &amp; Git</div>
-              <h3>Docker &amp; GitHub Deploy</h3>
-              <p>Compose-V2-Workspace mit 14 Templates, Live-Logs, Container-Crons, S3-Backups und eingebettetem GitHub Auto-Deploy.</p>
-            </div>
-            <div class="spec-cell">
-              <div class="spec-label">05 / Konfiguration</div>
-              <h3>Service-Template-Editor</h3>
-              <p>Update-sichere <code>conf-custom</code>-Overrides direkt im Panel mit Variablen-Katalog, Live-Vorschau, Diff und 1-Klick-Reset.</p>
-            </div>
-            <div class="spec-cell">
-              <div class="spec-label">06 / Sicherheit</div>
-              <h3>Hardened by Default</h3>
-              <p>TLS 1.2/1.3 only, CrowdSec IPS, App- &amp; Datenbank-Tools ohne Admin-Schranken, OpenAPI 3.1 und 100% DSGVO-konformes UI.</p>
-            </div>
-          </div>
-        </section>
-
-        <section class="section">
-          <div class="section-head">
-            <div>
-              <h2>ModuleStore</h2>
-              <p>Offizielle und Community-Module — durchsuchbar im Web und direkt per API im RivoCP-Panel verfügbar.</p>
-            </div>
-            <a href="/store" class="btn btn-secondary btn-sm">Alle Module anzeigen</a>
-          </div>
-          <div class="grid grid-3">${featuredHtml || '<div class="card"><p>Keine Module geladen.</p></div>'}</div>
-        </section>
-
-        <section class="section">
-          <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;padding:24px">
-            <div style="max-width:620px">
-              <div class="spec-label" style="margin-bottom:4px">Community &amp; Entwickler</div>
-              <h3 style="font-size:1.15rem;margin-bottom:6px">Discord-Anbindung &amp; Entwicklerprofile</h3>
-              <p>Melde dich mit deinem Discord-Konto an, richte dein Profil ein, bewerte Module oder reiche eigene Erweiterungen für den ModuleStore ein.</p>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
-              <a href="/auth/discord" class="btn btn-primary btn-sm">Mit Discord anmelden</a>
-              <a href="${escapeHtml(discordInvite)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Discord-Server</a>
-            </div>
-          </div>
-        </section>
-      `,
-    })
-  );
+  return c.json({
+    user: user
+      ? {
+          id: user.id,
+          username: user.username,
+          display_name: user.display_name,
+          avatar_url: user.avatar_url,
+          bio: user.bio,
+          github_url: user.github_url,
+          website_url: user.website_url,
+          role: user.role,
+          badges: safeJsonArray(user.badges_json),
+          created_at: user.created_at,
+        }
+      : null,
+    discord_invite_url: c.env.DISCORD_INVITE_URL || 'https://discord.gg/rivocp',
+    discord_oauth_enabled: Boolean(c.env.DISCORD_CLIENT_ID && c.env.DISCORD_CLIENT_SECRET),
+  });
 });
 
-app.route('/', authRoutes);
-app.route('/', profileRoutes);
-app.route('/', storeRoutes);
+// User profile API
+app.get('/api/v1/users/:username', async (c) => {
+  const username = c.req.param('username').toLowerCase().trim();
+  const profile = await c.env.DB.prepare(
+    'SELECT id, username, display_name, avatar_url, bio, github_url, website_url, role, badges_json, created_at FROM users WHERE username = ? LIMIT 1'
+  )
+    .bind(username)
+    .first<UserRow>();
+
+  if (!profile) return c.json({ error: 'User not found' }, 404);
+
+  const modsRes = await c.env.DB.prepare(
+    "SELECT slug, name, type, category, version, official, author_name, license, summary, downloads FROM modules WHERE author_user_id = ? AND status = 'approved' ORDER BY downloads DESC"
+  )
+    .bind(profile.id)
+    .all<ModuleRow>();
+
+  return c.json({
+    profile: {
+      username: profile.username,
+      display_name: profile.display_name,
+      avatar_url: profile.avatar_url,
+      bio: profile.bio,
+      github_url: profile.github_url,
+      website_url: profile.website_url,
+      role: profile.role,
+      badges: safeJsonArray(profile.badges_json),
+      created_at: profile.created_at,
+    },
+    modules: (modsRes.results ?? []).map((m) => ({ ...m, official: Boolean(m.official) })),
+  });
+});
+
+app.put('/api/v1/profile', async (c) => {
+  const user = c.get('user');
+  if (!user) return c.json({ error: 'Unauthorized' }, 401);
+
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const displayName = String(body.display_name ?? '').trim().slice(0, 64) || user.display_name;
+  const bio = String(body.bio ?? '').trim().slice(0, 300);
+  const githubUrl = sanitizeHttpsUrl(String(body.github_url ?? ''));
+  const websiteUrl = sanitizeHttpsUrl(String(body.website_url ?? ''));
+
+  await c.env.DB.prepare(
+    "UPDATE users SET display_name = ?, bio = ?, github_url = ?, website_url = ?, updated_at = datetime('now') WHERE id = ?"
+  )
+    .bind(displayName, bio, githubUrl, websiteUrl, user.id)
+    .run();
+
+  return c.json({ ok: true });
+});
+
+// ModuleStore API (used by both SPA and RivoCP Panel)
+app.get('/api/v1/modules', async (c) => {
+  const category = (c.req.query('category') ?? '').trim();
+  const q = (c.req.query('q') ?? '').trim();
+
+  let sql =
+    "SELECT slug, name, type, category, version, min_rivocp_version, official, author_name, license, repository_url, summary, install_command, capabilities_json, downloads, updated_at FROM modules WHERE status = 'approved'";
+  const binds: unknown[] = [];
+
+  if (category) {
+    sql += ' AND category = ?';
+    binds.push(category);
+  }
+  if (q) {
+    sql += ' AND (name LIKE ? OR summary LIKE ? OR slug LIKE ?)';
+    const like = `%${q}%`;
+    binds.push(like, like, like);
+  }
+  sql += ' ORDER BY official DESC, downloads DESC, name ASC LIMIT 100';
+
+  const res = await c.env.DB.prepare(sql).bind(...binds).all<ModuleRow>();
+  return c.json({
+    schema_version: '1.0',
+    source: 'rivocp.com',
+    categories: CATEGORIES,
+    count: (res.results ?? []).length,
+    modules: (res.results ?? []).map((m) => ({
+      ...m,
+      official: Boolean(m.official),
+      capabilities: safeJsonArray(m.capabilities_json),
+    })),
+  });
+});
+
+app.get('/api/v1/modules/:slug', async (c) => {
+  const slug = c.req.param('slug').toLowerCase().trim();
+  const mod = await c.env.DB.prepare(
+    "SELECT id, slug, name, type, category, version, min_rivocp_version, official, author_name, license, repository_url, summary, description_md, install_command, capabilities_json, downloads, updated_at FROM modules WHERE slug = ? AND status = 'approved' LIMIT 1"
+  )
+    .bind(slug)
+    .first<ModuleRow>();
+
+  if (!mod) return c.json({ error: 'Module not found' }, 404);
+
+  const revRes = await c.env.DB.prepare(
+    `SELECT r.id, r.rating, r.comment, r.created_at, u.username, u.display_name, u.avatar_url
+     FROM module_reviews r
+     JOIN users u ON u.id = r.user_id
+     WHERE r.module_id = ?
+     ORDER BY r.created_at DESC LIMIT 30`
+  )
+    .bind(mod.id)
+    .all<ReviewRow>();
+
+  return c.json({
+    ...mod,
+    official: Boolean(mod.official),
+    capabilities: safeJsonArray(mod.capabilities_json),
+    reviews: revRes.results ?? [],
+  });
+});
+
+app.post('/api/v1/modules', async (c) => {
+  const user = c.get('user');
+  if (!user) return c.json({ error: 'Unauthorized' }, 401);
+
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const name = String(body.name ?? '').trim().slice(0, 80);
+  const slug = slugify(name);
+  const type = ['module', 'addon', 'theme'].includes(String(body.type)) ? String(body.type) : 'module';
+  const category = CATEGORIES.includes(String(body.category)) ? String(body.category) : 'System';
+  const version = String(body.version ?? '0.1.0').trim().slice(0, 24);
+  const license = String(body.license ?? 'MIT').trim().slice(0, 32);
+  const repoUrl = sanitizeHttpsUrl(String(body.repository_url ?? ''));
+  const summary = String(body.summary ?? '').trim().slice(0, 280);
+  const installCmd = String(body.install_command ?? '').trim().slice(0, 250);
+
+  if (!name || !slug || !repoUrl || !summary) {
+    return c.json({ error: 'Bitte Name, gültige HTTPS-Repository-URL und Kurzbeschreibung angeben.' }, 400);
+  }
+
+  const initialStatus = user.role === 'admin' ? 'approved' : 'pending';
+  await c.env.DB.prepare(
+    `INSERT INTO modules (slug, name, type, category, version, official, author_user_id, author_name, license, repository_url, summary, install_command, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      slug,
+      name,
+      type,
+      category,
+      version,
+      user.role === 'admin' ? 1 : 0,
+      user.id,
+      user.display_name,
+      license,
+      repoUrl,
+      summary,
+      installCmd || `rivocp-module install ${slug}`,
+      initialStatus
+    )
+    .run();
+
+  await notifyDiscordWebhook(
+    c.env,
+    `Neues Modul eingereicht: ${name} (v${version})`,
+    `${summary}\n\nEingereicht von **${user.display_name}** (@${user.username}) · Status: \`${initialStatus}\``,
+    repoUrl
+  );
+
+  return c.json({ ok: true, slug, status: initialStatus }, 201);
+});
+
+app.post('/api/v1/modules/:slug/reviews', async (c) => {
+  const user = c.get('user');
+  if (!user) return c.json({ error: 'Unauthorized' }, 401);
+
+  const slug = c.req.param('slug').toLowerCase().trim();
+  const mod = await c.env.DB.prepare("SELECT id FROM modules WHERE slug = ? AND status = 'approved' LIMIT 1")
+    .bind(slug)
+    .first<{ id: number }>();
+  if (!mod) return c.json({ error: 'Module not found' }, 404);
+
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const rating = Math.min(5, Math.max(1, Number.parseInt(String(body.rating ?? '5'), 10) || 5));
+  const comment = String(body.comment ?? '').trim().slice(0, 500);
+  if (!comment) return c.json({ error: 'Kommentar darf nicht leer sein.' }, 400);
+
+  await c.env.DB.prepare(
+    `INSERT INTO module_reviews (module_id, user_id, rating, comment)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(module_id, user_id) DO UPDATE SET rating = excluded.rating, comment = excluded.comment`
+  )
+    .bind(mod.id, user.id, rating, comment)
+    .run();
+
+  return c.json({ ok: true }, 201);
+});
+
+// Fallback to Cloudflare Workers Static Assets SPA (when invoked directly)
+app.all('*', async (c) => {
+  if (c.env.ASSETS) {
+    return c.env.ASSETS.fetch(c.req.raw);
+  }
+  return c.json({ error: 'Not Found' }, 404);
+});
 
 app.onError((err, c) => {
   console.error(JSON.stringify({ event: 'unhandled_error', path: c.req.path, message: String(err) }));
