@@ -1,16 +1,16 @@
 # Portable multi-stage Dockerfile for self-hosting rivocp.com on RivoCP (Docker / Compose V2)
 FROM node:22-alpine AS builder
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --no-fund --no-audit
+COPY package.json ./
+RUN npm install --no-fund --no-audit
 COPY . .
 RUN npm run typecheck && npm test && npm run build
 
 FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-COPY --from=builder /app/package.json /app/package-lock.json ./
-RUN npm ci --omit=dev --no-fund --no-audit
+COPY --from=builder /app/package.json ./
+RUN npm install --omit=dev --no-fund --no-audit
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/src ./src
 COPY --from=builder /app/migrations ./migrations
