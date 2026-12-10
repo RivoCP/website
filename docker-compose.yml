@@ -1,0 +1,19 @@
+services:
+  rivocp-website:
+    build: .
+    container_name: rivocp-website
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      - SITE_URL=https://rivocp.com
+      - DISCORD_INVITE_URL=https://discord.gg/rivocp
+      - SESSION_SECRET=${SESSION_SECRET:-change-me-in-production}
+      - DISCORD_CLIENT_ID=${DISCORD_CLIENT_ID:-}
+      - DISCORD_CLIENT_SECRET=${DISCORD_CLIENT_SECRET:-}
+      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL:-}
+    volumes:
+      - rivocp_website_state:/app/.wrangler/state
+
+volumes:
+  rivocp_website_state:
