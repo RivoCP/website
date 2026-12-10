@@ -1,8 +1,6 @@
-name: Deploy to Cloudflare Workers (rivocp.com)
+name: Manual Deploy to Cloudflare Workers (rivocp.com)
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
