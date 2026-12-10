@@ -298,7 +298,7 @@ export function App() {
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 text-sm text-zinc-500 sm:flex-row sm:items-center dark:text-zinc-400">
           <div className="flex items-center gap-2.5">
             <RivoLogo size={20} />
-            <span>RivoCP Project · Open-Source Linux Hosting Control Panel</span>
+            <span>RivoCP Project · Moderner Open-Source ISPConfig 3 Fork (BSD-3-Clause)</span>
           </div>
           <div className="flex flex-wrap items-center gap-6">
             <button type="button" onClick={() => navigate('/store')} className="hover:text-zinc-950 dark:hover:text-white cursor-pointer">
@@ -355,7 +355,7 @@ function HomePage({
         <div className="max-w-3xl">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span>Open Source · Debian 11–13 · Ubuntu 22.04–26.04 LTS · EL 9–10</span>
+            <span>ISPConfig 3 Fork · BSD-3-Clause · Debian 11–13 · Ubuntu 22.04–26.04 LTS · EL 9–10</span>
           </div>
 
           <h1 className="text-4xl font-bold tracking-[-0.035em] text-zinc-950 sm:text-6xl sm:leading-[1.06] dark:text-white">
@@ -365,7 +365,8 @@ function HomePage({
           </h1>
 
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
-            RivoCP verbindet ein aufgeräumtes <strong>Laravel 13 + Filament 5</strong> Panel mit einem
+            Als moderner <strong>Open-Source-Fork von ISPConfig 3</strong> verbindet RivoCP das bewährte
+            Multi-Server-Fundament mit einem neuen <strong>Laravel 13 + Filament 5</strong> Panel und einem
             nativen <strong>Go-Daemon (<code className="font-mono text-[0.9em]">rivocpd</code>)</strong> —
             für NGINX Mainline, Caddy Auto-HTTPS, Apache2, Enterprise-Mail, Docker und GitHub Auto-Deploy.
           </p>
