@@ -104,16 +104,16 @@ export function App() {
 
   useEffect(() => {
     fetch('/api/v1/me')
-      .then((r) => r.json())
-      .then((d: { user: MeUser | null; discord_invite_url?: string }) => {
+      .then((r) => r.json() as Promise<{ user: MeUser | null; discord_invite_url?: string }>)
+      .then((d) => {
         setMe(d.user ?? null);
         if (d.discord_invite_url) setDiscordInvite(d.discord_invite_url);
       })
       .catch(() => {});
 
     fetch('/api/v1/modules')
-      .then((r) => r.json())
-      .then((d: { modules?: StoreModule[]; categories?: string[] }) => {
+      .then((r) => r.json() as Promise<{ modules?: StoreModule[]; categories?: string[] }>)
+      .then((d) => {
         setModules(d.modules ?? []);
         setCategories(d.categories ?? []);
       })
@@ -270,8 +270,8 @@ export function App() {
             onNavigate={navigate}
             onSubmitted={() => {
               fetch('/api/v1/modules')
-                .then((r) => r.json())
-                .then((d: { modules?: StoreModule[] }) => setModules(d.modules ?? []))
+                .then((r) => r.json() as Promise<{ modules?: StoreModule[] }>)
+                .then((d) => setModules(d.modules ?? []))
                 .catch(() => {});
             }}
           />
@@ -819,8 +819,8 @@ function ModuleDetailPage({
   const load = () => {
     setLoading(true);
     fetch(`/api/v1/modules/${encodeURIComponent(slug)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: StoreModule | null) => {
+      .then((r) => (r.ok ? (r.json() as Promise<StoreModule>) : Promise.resolve(null)))
+      .then((d) => {
         setMod(d);
         setLoading(false);
       })
@@ -1218,7 +1218,7 @@ function ProfileViewPage({
   useEffect(() => {
     setLoading(true);
     fetch(`/api/v1/users/${encodeURIComponent(username)}`)
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => (r.ok ? (r.json() as Promise<{ profile: MeUser; modules: StoreModule[] }>) : Promise.resolve(null)))
       .then((d) => {
         setData(d);
         setLoading(false);
