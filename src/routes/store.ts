@@ -79,11 +79,11 @@ storeRoutes.get('/store', async (c) => {
   const modules = res.results ?? [];
 
   const catPills = [
-    `<a href="/store" class="pill ${!category ? '' : 'pill-user'}">Alle</a>`,
+    `<a href="/store" class="tag ${!category ? 'tag-active' : ''}">Alle</a>`,
     ...CATEGORIES.map(
       (cat) =>
-        `<a href="/store?category=${encodeURIComponent(cat)}" class="pill ${
-          category === cat ? '' : 'pill-user'
+        `<a href="/store?category=${encodeURIComponent(cat)}" class="tag ${
+          category === cat ? 'tag-active' : ''
         }">${escapeHtml(cat)}</a>`
     ),
   ].join(' ');
@@ -92,18 +92,18 @@ storeRoutes.get('/store', async (c) => {
     modules.length > 0
       ? `<div class="grid grid-3">${modules
           .map(
-            (m) => `<a href="/store/${encodeURIComponent(m.slug)}" class="card" style="text-decoration:none">
+            (m) => `<a href="/store/${encodeURIComponent(m.slug)}" class="card">
               <div class="meta-row">
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
-                  <span class="pill">${escapeHtml(m.category)}</span>
-                  ${m.official ? '<span class="pill pill-blue">Offiziell</span>' : '<span class="pill pill-amber">Community</span>'}
+                  <span class="tag">${escapeHtml(m.category)}</span>
+                  ${m.official ? '<span class="tag tag-official">Offiziell</span>' : '<span class="tag">Community</span>'}
                 </div>
                 <span>v${escapeHtml(m.version)}</span>
               </div>
               <h3>${escapeHtml(m.name)}</h3>
               <p style="flex:1">${escapeHtml(m.summary)}</p>
               <div class="meta-row" style="padding-top:8px;border-top:1px solid var(--border)">
-                <span>von ${escapeHtml(m.author_name)}</span>
+                <span>${escapeHtml(m.author_name)}</span>
                 <span>${m.downloads.toLocaleString('de-DE')} Installs</span>
               </div>
             </a>`
@@ -118,24 +118,23 @@ storeRoutes.get('/store', async (c) => {
       activeNav: 'store',
       discordInvite: c.env.DISCORD_INVITE_URL || 'https://discord.gg/rivocp',
       body: `
-        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px">
+        <div class="section-head" style="margin-bottom:20px">
           <div>
-            <span class="pill">Offizielle & Community Erweiterungen</span>
-            <h1 style="margin:10px 0 6px;font-size:2rem">RivoCP ModuleStore</h1>
-            <p style="margin:0;color:var(--muted)">Module, Addons & Themes für RivoCP — direkt über das Panel oder CLI installierbar.</p>
+            <h1 style="margin:0 0 4px;font-size:1.7rem;letter-spacing:-0.03em">ModuleStore</h1>
+            <p style="margin:0;color:var(--text-secondary)">Offizielle und Community-Module, Addons &amp; Themes für RivoCP.</p>
           </div>
-          <a href="${user ? '/store/submit' : '/auth/discord'}" class="btn btn-primary">
-            ${user ? '+ Modul einreichen' : 'Mit Discord einloggen & Modul einreichen'}
+          <a href="${user ? '/store/submit' : '/auth/discord'}" class="btn btn-primary btn-sm">
+            ${user ? '+ Modul einreichen' : 'Anmelden & Modul einreichen'}
           </a>
         </div>
 
-        <form method="get" action="/store" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
-          <input type="text" name="q" value="${escapeHtml(q)}" placeholder="Module durchsuchen (z. B. Docker, Caddy, Backup)..." style="flex:1;min-width:240px;background:#030712;border:1px solid var(--border);border-radius:10px;color:#fff;padding:10px 14px" />
+        <form method="get" action="/store" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <input type="text" name="q" value="${escapeHtml(q)}" placeholder="Suchen (z. B. Docker, Caddy, Backup)..." style="flex:1;min-width:240px;background:var(--surface);border:1px solid var(--border-strong);border-radius:6px;color:#fff;padding:8px 12px;font-size:0.88rem" />
           ${category ? `<input type="hidden" name="category" value="${escapeHtml(category)}" />` : ''}
-          <button type="submit" class="btn btn-ghost">Suchen</button>
+          <button type="submit" class="btn btn-secondary btn-sm">Filtern</button>
         </form>
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px">${catPills}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px">${catPills}</div>
         ${cards}
       `,
     })
@@ -317,7 +316,7 @@ storeRoutes.get('/store/:slug', async (c) => {
         </div>
         <div><button type="submit" class="btn btn-primary btn-sm">Bewertung speichern</button></div>
       </form>`
-    : `<div class="card" style="margin-top:20px"><p>Melde dich mit Discord an, um dieses Modul zu bewerten.</p><div><a href="/auth/discord" class="btn btn-discord btn-sm">Mit Discord anmelden</a></div></div>`;
+    : `<div class="card" style="margin-top:20px"><p>Melde dich mit Discord an, um dieses Modul zu bewerten.</p><div><a href="/auth/discord" class="btn btn-secondary btn-sm">Mit Discord anmelden</a></div></div>`;
 
   return c.html(
     renderPage({
@@ -329,10 +328,10 @@ storeRoutes.get('/store/:slug', async (c) => {
         <div style="margin-bottom:14px"><a href="/store" style="color:var(--muted);font-size:0.88rem">← Zurück zum ModuleStore</a></div>
         <div class="card" style="gap:16px">
           <div class="meta-row">
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <span class="pill">${escapeHtml(mod.category)}</span>
-              ${mod.official ? '<span class="pill pill-blue">Offizielles RivoCP Modul</span>' : '<span class="pill pill-amber">Community Modul</span>'}
-              <span class="pill pill-user">${escapeHtml(mod.license)}</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="tag">${escapeHtml(mod.category)}</span>
+              ${mod.official ? '<span class="tag tag-official">Offizielles Modul</span>' : '<span class="tag">Community</span>'}
+              <span class="tag">${escapeHtml(mod.license)}</span>
             </div>
             <span>v${escapeHtml(mod.version)} · ★ ${avgRating} (${reviews.length}) · ${mod.downloads.toLocaleString('de-DE')} Installs</span>
           </div>

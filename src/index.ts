@@ -8,7 +8,6 @@ import { storeRoutes } from './routes/store';
 
 export const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
-// Global security headers & session loader
 app.use('*', async (c, next) => {
   c.set('user', await readSessionUser(c));
   await next();
@@ -47,76 +46,153 @@ app.get('/', async (c) => {
 
   const featuredHtml = featured
     .map(
-      (m) => `<a href="/store/${encodeURIComponent(m.slug)}" class="card" style="text-decoration:none">
+      (m) => `<a href="/store/${encodeURIComponent(m.slug)}" class="card">
         <div class="meta-row">
-          <span class="pill">${escapeHtml(m.category)}</span>
+          <span class="tag ${m.official ? 'tag-official' : ''}">${escapeHtml(m.category)}</span>
           <span>v${escapeHtml(m.version)}</span>
         </div>
         <h3>${escapeHtml(m.name)}</h3>
-        <p>${escapeHtml(m.summary)}</p>
+        <p style="flex:1">${escapeHtml(m.summary)}</p>
+        <div class="meta-row" style="padding-top:8px;border-top:1px solid var(--border)">
+          <span>${escapeHtml(m.author_name)}</span>
+          <span>${m.downloads.toLocaleString('de-DE')} Installs</span>
+        </div>
       </a>`
     )
     .join('');
 
   return c.html(
     renderPage({
-      title: 'Modernes Linux Hosting Control Panel',
+      title: 'Linux Hosting Control Panel',
       user,
       activeNav: 'home',
       discordInvite,
       body: `
-        <section class="hero">
-          <span class="pill">v0.0.1 Beta · 100% Open Source · Zero-Dependency Go Agent</span>
-          <h1>Das moderne, modulare Multi-Server Linux Hosting Control Panel</h1>
-          <p>Laravel 13 + Filament 5 Panel, nativer Go-Daemon (<code>rivocpd</code>), NGINX / Caddy / Apache2 mit HTTP/3 QUIC, Enterprise-Mail mit GoBD-Archivierung, Docker &amp; GitHub Auto-Deploy — 100% DSGVO-konform.</p>
-          <div class="hero-actions">
-            <a href="/store" class="btn btn-primary">ModuleStore entdecken</a>
-            <a href="${escapeHtml(discordInvite)}" target="_blank" rel="noopener" class="btn btn-discord">Discord Community beitreten</a>
-            <a href="https://github.com/RivoCP/rivocp" target="_blank" rel="noopener" class="btn btn-ghost">GitHub Repository</a>
+        <section class="hero-grid">
+          <div>
+            <div class="kicker">
+              <span class="dot-live"></span>
+              <span>Open Source · Debian 11–13 · Ubuntu 22–26 LTS · EL 9–10</span>
+            </div>
+            <h1 class="hero-title">Linux Server-Hosting ohne Altlasten.</h1>
+            <p class="hero-sub">
+              RivoCP kombiniert ein modulares <strong>Laravel 13 + Filament 5</strong> Panel mit einem nativen <strong>Go-Daemon (<code>rivocpd</code>)</strong> — für NGINX, Caddy, Apache2, Enterprise-Mail, Docker und GitHub Auto-Deploy.
+            </p>
+            <div class="install-bar">
+              <code><span class="install-prompt">$</span>curl -fsSL https://raw.githubusercontent.com/RivoCP/autoinstaller/main/rivocp-ai.sh | sudo bash</code>
+            </div>
+            <div class="hero-actions">
+              <a href="/store" class="btn btn-primary">ModuleStore öffnen</a>
+              <a href="https://github.com/RivoCP/rivocp" target="_blank" rel="noopener" class="btn btn-secondary">Quellcode auf GitHub</a>
+              <a href="${escapeHtml(discordInvite)}" target="_blank" rel="noopener" class="btn btn-ghost">Discord</a>
+            </div>
           </div>
-          <div style="max-width:760px;margin:28px auto 0">
-            <div style="font-size:0.82rem;color:var(--muted);margin-bottom:6px;text-align:left">1-Klick Installation (Debian 11–13 · Ubuntu 22.04–26.04 LTS · AlmaLinux / Rocky / RHEL 9–10):</div>
-            <div class="codebox">curl -fsSL https://raw.githubusercontent.com/RivoCP/autoinstaller/main/rivocp-ai.sh | sudo bash</div>
+
+          <div class="node-window">
+            <div class="node-bar">
+              <span>node-01.rivocp.local</span>
+              <span style="color:var(--green)">● rivocpd 0.0.2 active</span>
+            </div>
+            <div class="node-body">
+              <table class="svc-table">
+                <tr>
+                  <td class="svc-name">webserver</td>
+                  <td class="svc-meta">NGINX Mainline / Caddy HTTP/3</td>
+                  <td class="svc-ok">active (443/udp)</td>
+                </tr>
+                <tr>
+                  <td class="svc-name">php-fpm</td>
+                  <td class="svc-meta">Multi-PHP 8.1 – 8.5 Pools</td>
+                  <td class="svc-ok">active</td>
+                </tr>
+                <tr>
+                  <td class="svc-name">mail-stack</td>
+                  <td class="svc-meta">Postfix · Dovecot · Rspamd · GoBD</td>
+                  <td class="svc-ok">active (TLS 1.3)</td>
+                </tr>
+                <tr>
+                  <td class="svc-name">crowdsec</td>
+                  <td class="svc-meta">nftables Bouncer · LAPI 127.0.0.1</td>
+                  <td class="svc-ok">active</td>
+                </tr>
+                <tr>
+                  <td class="svc-name">docker</td>
+                  <td class="svc-meta">Compose V2 · GitHub Webhooks</td>
+                  <td class="svc-ok">active</td>
+                </tr>
+              </table>
+            </div>
+            <div class="node-foot">
+              <span>AutoHeal: enabled</span>
+              <span>conf-custom: validated</span>
+              <span>DSGVO: 0 external CDNs</span>
+            </div>
           </div>
         </section>
 
-        <section style="margin:28px 0 44px">
-          <div class="grid grid-3">
-            <div class="card">
-              <span class="pill">Webserver &amp; HTTP/3</span>
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>Architektur &amp; Funktionsumfang</h2>
+              <p>Kein Cron-Polling, keine versteckten Cloud-Abhängigkeiten — volle Kontrolle auf deiner eigenen Hardware.</p>
+            </div>
+          </div>
+          <div class="spec-grid">
+            <div class="spec-cell">
+              <div class="spec-label">01 / Webserver</div>
               <h3>NGINX, Caddy &amp; Apache2</h3>
-              <p>Offizielle nginx.org Mainline/Stable-Pakete, Caddy Auto-HTTPS (ohne acme.sh-Konflikte), Hybrid-Modus, Multi-PHP 8.1–8.5 &amp; Live-Template-Editor.</p>
+              <p>Offizielle nginx.org Mainline/Stable-Pakete, natives Caddy Auto-HTTPS (ohne acme.sh-Konflikte), Hybrid-Modus und HTTP/3 QUIC.</p>
             </div>
-            <div class="card">
-              <span class="pill pill-blue">Go Daemon (rivocpd)</span>
-              <h3>Echtzeit statt Cron-Wartezeit</h3>
-              <p>Zero-Dependency Go-Agent mit 2-Lane-Worker-Pool, AutoHeal, Live-Telemetrie, CrowdSec-Integration und automatischem Config-Rollback.</p>
+            <div class="spec-cell">
+              <div class="spec-label">02 / Daemon</div>
+              <h3>Go Agent (rivocpd)</h3>
+              <p>Zero-Dependency Go-Binary mit 2-Lane-Worker-Pool, Live-Telemetrie, AutoHeal und automatischem Config-Rollback bei Syntaxfehlern.</p>
             </div>
-            <div class="card">
-              <span class="pill pill-amber">Docker, GitHub &amp; Mail</span>
-              <h3>Alles modular erweiterbar</h3>
-              <p>Docker Compose Workspace, GitHub Auto-Deploy, Enterprise-Mail (Rspamd, DKIM, DMARC, MTA-STS, GoBD-Archiv) und offizieller ModuleStore.</p>
+            <div class="spec-cell">
+              <div class="spec-label">03 / Mail &amp; Compliance</div>
+              <h3>Enterprise E-Mail</h3>
+              <p>Postfix, Dovecot, Rspamd, DKIM, DMARC-Analytics, MTA-STS, Visual Sieve, SnappyMail SSO und GoBD-konforme Archivierung.</p>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-label">04 / Container &amp; Git</div>
+              <h3>Docker &amp; GitHub Deploy</h3>
+              <p>Compose-V2-Workspace mit 14 Templates, Live-Logs, Container-Crons, S3-Backups und eingebettetem GitHub Auto-Deploy.</p>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-label">05 / Konfiguration</div>
+              <h3>Service-Template-Editor</h3>
+              <p>Update-sichere <code>conf-custom</code>-Overrides direkt im Panel mit Variablen-Katalog, Live-Vorschau, Diff und 1-Klick-Reset.</p>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-label">06 / Sicherheit</div>
+              <h3>Hardened by Default</h3>
+              <p>TLS 1.2/1.3 only, CrowdSec IPS, App- &amp; Datenbank-Tools ohne Admin-Schranken, OpenAPI 3.1 und 100% DSGVO-konformes UI.</p>
             </div>
           </div>
         </section>
 
-        <section style="margin:0 0 44px">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px">
-            <h2 style="margin:0;font-size:1.45rem">Beliebte Module im ModuleStore</h2>
-            <a href="/store" class="btn btn-ghost btn-sm">Alle Module ansehen →</a>
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2>ModuleStore</h2>
+              <p>Offizielle und Community-Module — durchsuchbar im Web und direkt per API im RivoCP-Panel verfügbar.</p>
+            </div>
+            <a href="/store" class="btn btn-secondary btn-sm">Alle Module anzeigen</a>
           </div>
-          <div class="grid grid-3">${featuredHtml || '<div class="card"><p>ModuleStore wird geladen…</p></div>'}</div>
+          <div class="grid grid-3">${featuredHtml || '<div class="card"><p>Keine Module geladen.</p></div>'}</div>
         </section>
 
-        <section class="card" style="background:linear-gradient(135deg, rgba(88,101,242,0.16), rgba(16,185,129,0.1));border-color:rgba(88,101,242,0.4);flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px">
-          <div style="max-width:620px">
-            <span class="pill" style="background:rgba(88,101,242,0.2);color:#c7d2fe;border-color:rgba(88,101,242,0.45)">Discord Integration &amp; Entwicklerprofile</span>
-            <h2 style="margin:10px 0 6px;font-size:1.4rem">Werde Teil der RivoCP-Community</h2>
-            <p>Melde dich mit deinem Discord-Account an, erstelle dein Entwicklerprofil, bewerte Module und reiche eigene RivoCP-Module direkt im Store ein.</p>
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <a href="/auth/discord" class="btn btn-discord">Mit Discord anmelden</a>
-            <a href="${escapeHtml(discordInvite)}" target="_blank" rel="noopener" class="btn btn-ghost">Zum Discord-Server</a>
+        <section class="section">
+          <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;padding:24px">
+            <div style="max-width:620px">
+              <div class="spec-label" style="margin-bottom:4px">Community &amp; Entwickler</div>
+              <h3 style="font-size:1.15rem;margin-bottom:6px">Discord-Anbindung &amp; Entwicklerprofile</h3>
+              <p>Melde dich mit deinem Discord-Konto an, richte dein Profil ein, bewerte Module oder reiche eigene Erweiterungen für den ModuleStore ein.</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <a href="/auth/discord" class="btn btn-primary btn-sm">Mit Discord anmelden</a>
+              <a href="${escapeHtml(discordInvite)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Discord-Server</a>
+            </div>
           </div>
         </section>
       `,

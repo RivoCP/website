@@ -45,7 +45,7 @@ profileRoutes.get('/u/:username', async (c) => {
           .map(
             (m) => `<a href="/store/${encodeURIComponent(m.slug)}" class="card" style="text-decoration:none">
               <div class="meta-row">
-                <span class="pill">${escapeHtml(m.category)}</span>
+                <span class="tag">${escapeHtml(m.category)}</span>
                 <span>v${escapeHtml(m.version)} · ${m.downloads} Installs</span>
               </div>
               <h3>${escapeHtml(m.name)}</h3>
@@ -70,7 +70,7 @@ profileRoutes.get('/u/:username', async (c) => {
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
               <h1 style="margin:0;font-size:1.6rem">${escapeHtml(profile.display_name)}</h1>
               <span style="color:var(--muted)">@${escapeHtml(profile.username)}</span>
-              ${badges.map((b) => `<span class="pill pill-blue">${escapeHtml(b)}</span>`).join('')}
+              ${badges.map((b) => `<span class="tag tag-official">${escapeHtml(b)}</span>`).join('')}
             </div>
             ${profile.bio ? `<p style="margin-top:8px;color:var(--text)">${escapeHtml(profile.bio)}</p>` : ''}
             <div style="display:flex;gap:14px;margin-top:10px;flex-wrap:wrap;font-size:0.86rem">

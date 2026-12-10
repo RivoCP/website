@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Editorial Infrastructure UI Redesign (`src/lib/layout.ts`, `src/index.ts`, `src/routes/{store,profiles}.ts`):** Replaced generic centered glow/pill layout with a crisp Zinc/Carbon infrastructure UI featuring the official inline RivoCP SVG logo, asymmetric 2-column hero with realistic live node status table, hairline-bordered 2×3 technical spec grid, and compact registry-style ModuleStore cards.
+
 ### Added
 - Initial `0.0.1` architecture for **rivocp.com** on **Cloudflare Workers (Free Tier) + Cloudflare D1 + Hono**:
   - **Landingpage (`/`)** with RivoCP feature overview, 1-click installer command, featured modules, and Discord community banner (100% DSGVO-compliant, zero external CDNs).
