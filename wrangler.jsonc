@@ -23,7 +23,7 @@
     {
       "binding": "DB",
       "database_name": "rivocp-website-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "6eb4f69c-15fa-4fb1-847c-25fda320696f",
       "migrations_dir": "migrations"
     }
   ],

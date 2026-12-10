@@ -14,3 +14,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **User & Developer Profiles (`/u/:username`, `/profile/edit`)** with Discord avatars, badges, bio, HTTPS-validated GitHub/website links, and published modules list.
   - **ModuleStore (`/store`, `/store/:slug`, `/store/submit`, `/api/v1/modules`)** pre-seeded with official RivoCP modules, category & search filters, 1-click install commands, star ratings/reviews, community submission workflow, and public JSON API for RivoCP panels.
   - Automated CI/CD via GitHub Actions (`.github/workflows/ci.yml` & `.github/workflows/deploy.yml`).
+  - Provisioned production Cloudflare D1 database `rivocp-website-db` in `WEUR` (Western Europe) and applied initial schema + 8 official modules.
