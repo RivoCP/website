@@ -45,7 +45,7 @@ app.get('/api/v1/health', (c) =>
   c.json({
     status: 'ok',
     service: 'rivocp-website',
-    version: '0.0.2',
+    version: '0.0.3',
     timestamp: new Date().toISOString(),
   })
 );

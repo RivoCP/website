@@ -135,6 +135,7 @@ export function App() {
   };
 
   const isStore = path === '/store' || path.startsWith('/store/');
+  const isDocs = path === '/docs' || path.startsWith('/docs/');
   const isProfileEdit = path === '/profile/edit';
   const profileMatch = path.match(/^\/u\/([^/]+)$/);
   const storeSlugMatch = path.match(/^\/store\/([^/]+)$/);
@@ -153,7 +154,7 @@ export function App() {
               <RivoLogo size={28} />
               <span className="text-[15px] font-semibold tracking-tight">RivoCP</span>
               <span className="rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[11px] text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-                v0.0.2
+                v0.0.3
               </span>
             </button>
 
@@ -179,6 +180,17 @@ export function App() {
                 }`}
               >
                 ModuleStore
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/docs')}
+                className={`cursor-pointer transition ${
+                  isDocs
+                    ? 'font-medium text-zinc-950 dark:text-white'
+                    : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
+                }`}
+              >
+                Docs &amp; Quickstart
               </button>
               <a
                 href="https://github.com/RivoCP/rivocp"
@@ -283,6 +295,7 @@ export function App() {
             onNavigate={navigate}
           />
         )}
+        {isDocs && <DocsPage onNavigate={navigate} />}
         {isProfileEdit && <ProfileEditPage me={me} onNavigate={navigate} />}
         {profileMatch && (
           <ProfileViewPage
@@ -301,6 +314,9 @@ export function App() {
             <span>RivoCP Project · Moderner Open-Source ISPConfig 3 Fork (AGPL-3.0)</span>
           </div>
           <div className="flex flex-wrap items-center gap-6">
+            <button type="button" onClick={() => navigate('/docs')} className="hover:text-zinc-950 dark:hover:text-white cursor-pointer">
+              Docs &amp; Quickstart
+            </button>
             <button type="button" onClick={() => navigate('/store')} className="hover:text-zinc-950 dark:hover:text-white cursor-pointer">
               ModuleStore
             </button>
@@ -436,7 +452,7 @@ function HomePage({
             <div className="flex items-center gap-2.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
               <span className="font-mono text-zinc-900 dark:text-zinc-100">web.node-01.rivocp.com:8080</span>
-              <span className="hidden sm:inline">· rivocpd 0.0.2</span>
+              <span className="hidden sm:inline">· rivocpd 0.0.3</span>
             </div>
             <div className="flex items-center gap-1 rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-900">
               {(
@@ -559,18 +575,18 @@ app.example.org, www.app.example.org {
               },
               {
                 icon: Box,
-                title: 'Docker & Compose V2',
-                desc: 'Eigenständiger Docker-Workspace mit 14 kuratierten Templates, Auto-Secrets, Live-Logs, Container-Crons und S3-Backups.',
+                title: 'Docker Workspace & 1-Klick Apps',
+                desc: '4-Tab Docker-Workspace (Engine-Telemetrie, Stacks, Container, Images) plus 14 kuratierte 1-Klick PHP-Apps direkt aus RivoCP/registry.',
               },
               {
-                icon: GitBranch,
-                title: 'GitHub Auto-Deploy',
-                desc: 'Verschlüsselte GitHub-Verbindungen, Branch-Browser und 1-Klick-Webhooks direkt in Websites, Docker & Node.js eingebettet.',
+                icon: Terminal,
+                title: 'Web-SSH Terminal, Staging & Worker',
+                desc: 'Interaktives xterm.js PTY-Terminal (Admin & Website-Sandbox), 1-Klick Staging mit Live-Sync, systemd-Worker & Hosting-Tarife.',
               },
               {
                 icon: ShieldCheck,
-                title: 'Hardened & DSGVO-konform',
-                desc: 'TLS 1.2/1.3 only, CrowdSec IPS, Service-Template-Editor mit Auto-Rollback und 100% lokal gehostete Assets.',
+                title: 'Server Ops, Hardening & DSGVO',
+                desc: '1-Klick PHP-Extensions & php.ini, visuelles UFW & SSH-Hardening, Prozess-/Port-Monitor, CrowdSec IPS, TLS 1.2/1.3 & AGPL-3.0.',
               },
             ].map((item) => {
               const Icon = item.icon;
@@ -1380,6 +1396,110 @@ function ProfileEditPage({ me, onNavigate }: { me: MeUser | null; onNavigate: (t
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+function DocsPage({ onNavigate }: { onNavigate: (to: string) => void }) {
+  return (
+    <div className="mx-auto max-w-4xl px-6 py-14 space-y-12">
+      <div>
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+          Dokumentation · v0.0.3
+        </span>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Docs &amp; Quickstart</h1>
+        <p className="mt-3 text-zinc-600 dark:text-zinc-400">
+          Alles für den schnellen Einstieg mit RivoCP auf Debian 12/13 oder Ubuntu 24.04/26.04 LTS — von der
+          1-Zeilen-Installation bis zur Multi-Server-Architektur.
+        </p>
+      </div>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold">1. Voraussetzungen</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-sm">
+          {[
+            { label: 'Betriebssystem', value: 'Debian 12 / 13 oder Ubuntu 24.04 / 26.04 LTS (64-bit)' },
+            { label: 'Ressourcen', value: 'Min. 2 vCPU · 2 GB RAM (4 GB empfohlen mit Docker & Mail)' },
+            { label: 'Lizenz', value: '100% Open Source unter GNU AGPL-3.0-or-later' },
+          ].map((item) => (
+            <div key={item.label} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+              <div className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{item.label}</div>
+              <div className="mt-1.5 text-zinc-800 dark:text-zinc-200">{item.value}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold">2. Installation (AutoInstaller)</h2>
+        <div className="space-y-3">
+          {INSTALL_PRESETS.map((p) => (
+            <div key={p.id} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+              <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">{p.label}</div>
+              <pre className="mt-2 overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-xs text-emerald-300">
+                {p.cmd}
+              </pre>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold">3. Architektur &amp; Ports</h2>
+        <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/60">
+              <tr>
+                <th className="px-4 py-2.5">Komponente</th>
+                <th className="px-4 py-2.5">Port / Bind</th>
+                <th className="px-4 py-2.5">Aufgabe</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 text-xs">
+              <tr>
+                <td className="px-4 py-2.5 font-semibold">RivoCP Panel (Laravel 13 + Filament 5)</td>
+                <td className="px-4 py-2.5 font-mono">:8080 (HTTPS)</td>
+                <td className="px-4 py-2.5 text-zinc-600 dark:text-zinc-400">Modulare Web-Oberfläche, OpenAPI 3.1, Rollen &amp; Quotas</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-semibold">Go-Agent (rivocpd)</td>
+                <td className="px-4 py-2.5 font-mono">systemd / sys_datalog</td>
+                <td className="px-4 py-2.5 text-zinc-600 dark:text-zinc-400">Echtzeit-Provisionierung, AutoHeal, 1-Klick-Apps, Staging &amp; Backups</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-semibold">Web-SSH PTY Server</td>
+                <td className="px-4 py-2.5 font-mono">127.0.0.1:8095</td>
+                <td className="px-4 py-2.5 text-zinc-600 dark:text-zinc-400">Interaktives xterm.js Terminal mit 45s Single-Use HMAC-Tokens</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-semibold">Webserver (NGINX / Caddy / Apache2)</td>
+                <td className="px-4 py-2.5 font-mono">80, 443/tcp, 443/udp</td>
+                <td className="px-4 py-2.5 text-zinc-600 dark:text-zinc-400">HTTP/3 QUIC, Auto-HTTPS (Caddy) oder acme.sh, Multi-PHP 8.1–8.5</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div className="flex flex-wrap items-center gap-3 pt-2">
+        <button
+          type="button"
+          onClick={() => onNavigate('/store')}
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-zinc-950 px-4 text-sm font-medium text-white dark:bg-white dark:text-zinc-950 cursor-pointer"
+        >
+          <span>ModuleStore ansehen</span>
+          <ArrowRight className="h-4 w-4" />
+        </button>
+        <a
+          href="https://github.com/RivoCP/rivocp"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-zinc-200 px-4 text-sm font-medium dark:border-zinc-800"
+        >
+          <span>GitHub Dokumentation</span>
+          <ExternalLink className="h-3.5 w-3.5 opacity-60" />
+        </a>
+      </div>
     </div>
   );
 }
