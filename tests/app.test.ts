@@ -28,7 +28,7 @@ describe('RivoCP Website API & Security (rivocp.com)', () => {
     expect(res.headers.get('X-Frame-Options')).toBe('SAMEORIGIN');
     const json = (await res.json()) as { status: string; version: string };
     expect(json.status).toBe('ok');
-    expect(json.version).toBe('0.0.2');
+    expect(json.version).toBe('0.0.3');
   });
 
   it('returns current session state and discord invite on /api/v1/me', async () => {
