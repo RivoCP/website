@@ -8,7 +8,7 @@
   [![CI](https://github.com/RivoCP/website/actions/workflows/ci.yml/badge.svg)](https://github.com/RivoCP/website/actions/workflows/ci.yml)
   [![Deploy](https://github.com/RivoCP/website/actions/workflows/deploy.yml/badge.svg)](https://github.com/RivoCP/website/actions/workflows/deploy.yml)
   [![Cloudflare Workers](https://img.shields.io/badge/Hosting-Cloudflare%20Workers%20%2B%20D1%20(Free%20Tier)-f38020?logo=cloudflare&logoColor=white)](https://rivocp.com)
-  [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+  [![License](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
   [![Support](https://img.shields.io/badge/Support-donate.goover.dev-ff69b4?logo=ko-fi&logoColor=white)](https://donate.goover.dev)
 </div>
 

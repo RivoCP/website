@@ -298,7 +298,7 @@ export function App() {
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 text-sm text-zinc-500 sm:flex-row sm:items-center dark:text-zinc-400">
           <div className="flex items-center gap-2.5">
             <RivoLogo size={20} />
-            <span>RivoCP Project · Moderner Open-Source ISPConfig 3 Fork (BSD-3-Clause)</span>
+            <span>RivoCP Project · Moderner Open-Source ISPConfig 3 Fork (AGPL-3.0)</span>
           </div>
           <div className="flex flex-wrap items-center gap-6">
             <button type="button" onClick={() => navigate('/store')} className="hover:text-zinc-950 dark:hover:text-white cursor-pointer">
