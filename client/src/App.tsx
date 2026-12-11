@@ -26,6 +26,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { RivoLogo } from './components/Logo';
+import { COPY, detectInitialLang, type Lang } from './lib/i18n';
 
 interface MeUser {
   id: number;
@@ -91,10 +92,27 @@ const INSTALL_PRESETS = [
 export function App() {
   const [path, setPath] = useState(() => window.location.pathname);
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
+  const [lang, setLang] = useState<Lang>(() => detectInitialLang());
   const [me, setMe] = useState<MeUser | null>(null);
   const [discordInvite, setDiscordInvite] = useState('https://discord.gg/rivocp');
   const [modules, setModules] = useState<StoreModule[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
+
+  const t = (key: string) => COPY[lang][key] ?? COPY.de[key] ?? key;
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  const toggleLang = () => {
+    const next: Lang = lang === 'de' ? 'en' : 'de';
+    setLang(next);
+    try {
+      localStorage.setItem('rivocp-lang', next);
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     const onPop = () => setPath(window.location.pathname);
@@ -168,7 +186,7 @@ export function App() {
                     : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
                 }`}
               >
-                Übersicht
+                {t('nav_overview')}
               </button>
               <button
                 type="button"
@@ -179,19 +197,16 @@ export function App() {
                     : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
                 }`}
               >
-                ModuleStore
+                {t('nav_store')}
               </button>
-              <button
-                type="button"
-                onClick={() => navigate('/docs')}
-                className={`cursor-pointer transition ${
-                  isDocs
-                    ? 'font-medium text-zinc-950 dark:text-white'
-                    : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
-                }`}
+              <a
+                href={`https://docs.rivocp.com/${lang}/`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition"
               >
-                Docs &amp; Quickstart
-              </button>
+                {t('nav_docs')} <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
+              </a>
               <a
                 href="https://github.com/RivoCP/rivocp"
                 target="_blank"
@@ -214,8 +229,16 @@ export function App() {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
+              onClick={toggleLang}
+              title={lang === 'de' ? 'Switch to English' : 'Auf Deutsch wechseln'}
+              className="flex h-9 items-center justify-center rounded-lg border border-zinc-200 px-2.5 font-mono text-xs font-semibold text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white transition cursor-pointer"
+            >
+              {lang === 'de' ? 'DE' : 'EN'}
+            </button>
+            <button
+              type="button"
               onClick={toggleTheme}
-              title={dark ? 'Helles Design' : 'Dunkles Design'}
+              title={dark ? t('nav_theme_light') : t('nav_theme_dark')}
               className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white transition cursor-pointer"
             >
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -264,6 +287,8 @@ export function App() {
           <HomePage
             modules={modules}
             discordInvite={discordInvite}
+            lang={lang}
+            t={t}
             onNavigate={navigate}
           />
         )}
@@ -295,7 +320,7 @@ export function App() {
             onNavigate={navigate}
           />
         )}
-        {isDocs && <DocsPage onNavigate={navigate} />}
+        {isDocs && <DocsPage lang={lang} t={t} onNavigate={navigate} />}
         {isProfileEdit && <ProfileEditPage me={me} onNavigate={navigate} />}
         {profileMatch && (
           <ProfileViewPage
@@ -311,12 +336,12 @@ export function App() {
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 text-sm text-zinc-500 sm:flex-row sm:items-center dark:text-zinc-400">
           <div className="flex items-center gap-2.5">
             <RivoLogo size={20} />
-            <span>RivoCP Project · Moderner Open-Source ISPConfig 3 Fork (AGPL-3.0)</span>
+            <span>{t('footer_tagline')}</span>
           </div>
           <div className="flex flex-wrap items-center gap-6">
-            <button type="button" onClick={() => navigate('/docs')} className="hover:text-zinc-950 dark:hover:text-white cursor-pointer">
-              Docs &amp; Quickstart
-            </button>
+            <a href={`https://docs.rivocp.com/${lang}/`} target="_blank" rel="noopener noreferrer" className="hover:text-zinc-950 dark:hover:text-white">
+              {t('nav_docs')}
+            </a>
             <button type="button" onClick={() => navigate('/store')} className="hover:text-zinc-950 dark:hover:text-white cursor-pointer">
               ModuleStore
             </button>
@@ -342,10 +367,14 @@ export function App() {
 function HomePage({
   modules,
   discordInvite,
+  lang,
+  t,
   onNavigate,
 }: {
   modules: StoreModule[];
   discordInvite: string;
+  lang: Lang;
+  t: (k: string) => string;
   onNavigate: (to: string) => void;
 }) {
   const [presetId, setPresetId] = useState('hybrid');
@@ -370,16 +399,13 @@ function HomePage({
       <section className="mx-auto max-w-6xl px-6 pt-16 pb-16 sm:pt-24">
         <div className="max-w-3xl">
           <h1 className="text-4xl font-bold tracking-[-0.035em] text-zinc-950 sm:text-6xl sm:leading-[1.06] dark:text-white">
-            Modernes Linux Hosting.
+            {t('hero_title_1')}
             <br />
-            <span className="text-zinc-400 dark:text-zinc-500">Modular, schnell, DSGVO-konform.</span>
+            <span className="text-zinc-400 dark:text-zinc-500">{t('hero_title_2')}</span>
           </h1>
 
           <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg dark:text-zinc-400">
-            Als moderner <strong>Open-Source-Fork von ISPConfig 3</strong> verbindet RivoCP das bewährte
-            Multi-Server-Fundament mit einem neuen <strong>Laravel 13 + Filament 5</strong> Panel und einem
-            nativen <strong>Go-Daemon (<code className="font-mono text-[0.9em]">rivocpd</code>)</strong> —
-            für NGINX Mainline, Caddy Auto-HTTPS, Apache2, Enterprise-Mail, Docker und GitHub Auto-Deploy.
+            {t('hero_desc')}
           </p>
 
           {/* Interactive Install Switcher */}
@@ -411,7 +437,7 @@ function HomePage({
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-sans font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                <span>{copied ? 'Kopiert' : 'Kopieren'}</span>
+                <span>{copied ? t('copied') : t('copy')}</span>
               </button>
             </div>
           </div>
@@ -422,16 +448,25 @@ function HomePage({
               onClick={() => onNavigate('/store')}
               className="inline-flex h-10 items-center gap-2 rounded-lg bg-zinc-950 px-4 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 transition cursor-pointer"
             >
-              <span>ModuleStore entdecken</span>
+              <span>{t('cta_store')}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
+            <a
+              href={`https://docs.rivocp.com/${lang}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900 transition"
+            >
+              <span>{t('cta_docs')}</span>
+              <ExternalLink className="h-3.5 w-3.5 opacity-60" />
+            </a>
             <a
               href="https://github.com/RivoCP/rivocp"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex h-10 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900 transition"
             >
-              <span>GitHub Repository</span>
+              <span>{t('cta_github')}</span>
               <ExternalLink className="h-3.5 w-3.5 opacity-60" />
             </a>
             <a
@@ -441,7 +476,7 @@ function HomePage({
               className="inline-flex h-10 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900 transition"
             >
               <MessageSquare className="h-4 w-4 opacity-70" />
-              <span>Discord Community</span>
+              <span>{t('cta_discord')}</span>
             </a>
           </div>
         </div>
@@ -457,9 +492,9 @@ function HomePage({
             <div className="flex items-center gap-1 rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-900">
               {(
                 [
-                  ['nodes', 'Live-Dienste'],
-                  ['caddy', 'Caddy / HTTP/3'],
-                  ['templates', 'Template-Editor'],
+                  ['nodes', t('tab_nodes')],
+                  ['caddy', t('tab_caddy')],
+                  ['templates', t('tab_templates')],
                 ] as const
               ).map(([key, label]) => (
                 <button
@@ -547,47 +582,21 @@ app.example.org, www.app.example.org {
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Alles, was ein modernes Hosting-Cluster braucht.
+              {t('cap_heading')}
             </h2>
             <p className="mt-3 text-zinc-600 dark:text-zinc-400">
-              Entstanden aus der Unzufriedenheit über die stockende Weiterentwicklung von ISPConfig und die vielen
-              uneinheitlichen Einzelprojekte — RivoCP bringt Panel, Go-Agent, AutoInstaller, Docker und ModuleStore
-              endlich aus einem Guss zusammen, offen und ohne versteckte Lizenzgebühren.
+              {t('cap_sub')}
             </p>
           </div>
 
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              {
-                icon: Globe,
-                title: 'NGINX, Caddy & Apache2',
-                desc: 'Offizielle nginx.org Mainline/Stable-Pakete, natives Caddy Auto-HTTPS ohne acme.sh-Konflikte, Hybrid-Modus und HTTP/3 QUIC.',
-              },
-              {
-                icon: Cpu,
-                title: 'Zero-Dependency Go Agent',
-                desc: 'rivocpd verarbeitet Änderungen in Echtzeit statt über langsame Cronjobs — inkl. AutoHeal und Live-Telemetrie.',
-              },
-              {
-                icon: Mail,
-                title: 'Enterprise E-Mail & GoBD',
-                desc: 'Postfix, Dovecot, Rspamd, DKIM, DMARC-Analytics, MTA-STS, Visual Sieve, SnappyMail SSO und GoBD-Archivierung.',
-              },
-              {
-                icon: Box,
-                title: 'Docker Workspace & 1-Klick Apps',
-                desc: '4-Tab Docker-Workspace (Engine-Telemetrie, Stacks, Container, Images) plus 14 kuratierte 1-Klick PHP-Apps direkt aus RivoCP/registry.',
-              },
-              {
-                icon: Terminal,
-                title: 'Web-SSH Terminal, Staging & Worker',
-                desc: 'Interaktives xterm.js PTY-Terminal (Admin & Website-Sandbox), 1-Klick Staging mit Live-Sync, systemd-Worker & Hosting-Tarife.',
-              },
-              {
-                icon: ShieldCheck,
-                title: 'Server Ops, Hardening & DSGVO',
-                desc: '1-Klick PHP-Extensions & php.ini, visuelles UFW & SSH-Hardening, Prozess-/Port-Monitor, CrowdSec IPS, TLS 1.2/1.3 & AGPL-3.0.',
-              },
+              { icon: Globe, title: t('cap1_title'), desc: t('cap1_desc') },
+              { icon: Cpu, title: t('cap2_title'), desc: t('cap2_desc') },
+              { icon: Mail, title: t('cap3_title'), desc: t('cap3_desc') },
+              { icon: Box, title: t('cap4_title'), desc: t('cap4_desc') },
+              { icon: Terminal, title: t('cap5_title'), desc: t('cap5_desc') },
+              { icon: ShieldCheck, title: t('cap6_title'), desc: t('cap6_desc') },
             ].map((item) => {
               const Icon = item.icon;
               return (
@@ -612,9 +621,9 @@ app.example.org, www.app.example.org {
         <div className="mx-auto max-w-6xl px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">ModuleStore</h2>
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('store_title')}</h2>
               <p className="mt-2 text-zinc-600 dark:text-zinc-400">
-                Offizielle &amp; Community-Module — per Web durchsuchbar und direkt über die Store-API im Panel installierbar.
+                {t('store_sub')}
               </p>
             </div>
             <button
@@ -622,7 +631,7 @@ app.example.org, www.app.example.org {
               onClick={() => onNavigate('/store')}
               className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-900 cursor-pointer"
             >
-              <span>Alle Module ({modules.length})</span>
+              <span>{t('store_all')} ({modules.length})</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -1400,18 +1409,28 @@ function ProfileEditPage({ me, onNavigate }: { me: MeUser | null; onNavigate: (t
   );
 }
 
-function DocsPage({ onNavigate }: { onNavigate: (to: string) => void }) {
+function DocsPage({ lang, t, onNavigate }: { lang: Lang; t: (k: string) => string; onNavigate: (to: string) => void }) {
   return (
     <div className="mx-auto max-w-4xl px-6 py-14 space-y-12">
       <div>
         <span className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-          Dokumentation · v0.0.3
+          {t('docs_badge')}
         </span>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Docs &amp; Quickstart</h1>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{t('docs_title')}</h1>
         <p className="mt-3 text-zinc-600 dark:text-zinc-400">
-          Alles für den schnellen Einstieg mit RivoCP auf Debian 12/13 oder Ubuntu 24.04/26.04 LTS — von der
-          1-Zeilen-Installation bis zur Multi-Server-Architektur.
+          {t('docs_sub')}
         </p>
+        <div className="mt-4">
+          <a
+            href={`https://docs.rivocp.com/${lang}/`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-zinc-950 px-4 text-sm font-medium text-white dark:bg-white dark:text-zinc-950"
+          >
+            <span>{t('docs_full_cta')}</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
       </div>
 
       <section className="space-y-4">

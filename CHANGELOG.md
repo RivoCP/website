@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Browser-Based DE/EN Internationalization (`client/src/lib/i18n.ts`, `client/src/App.tsx`):** Automatic browser language detection (`navigator.languages` / `navigator.language`, `de` for German browsers and `en` otherwise) with persistent `DE | EN` topbar toggle, `<html lang>` sync, and direct links to `https://docs.rivocp.com/{de,en}/`.
+
 ## [0.0.3] - 2026-12-11
 
 ### Added
